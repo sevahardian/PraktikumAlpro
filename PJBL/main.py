@@ -22,25 +22,17 @@ def buat_jadwal():
     hari_ini = datetime.date.today()
     for no_film in range(len(films)):
         film = films[no_film]
-        for hari in range(3):  # 3 hari ke depan
+        for hari in range(5):  # 5 hari ke depan
             tanggal = hari_ini + datetime.timedelta(days=hari)
             for jam in film["jam"]:
                 waktu = datetime.datetime.strptime(f"{tanggal} {jam}", "%Y-%m-%d %H:%M")
 
-                # Sabtu (5) dan Minggu (6) harga weekend
                 if waktu.weekday() >= 5:
                     harga = 50000
                 else:
                     harga = 35000
 
                 jadwal.append({"film": no_film, "waktu": waktu, "harga": harga, "terjual": 0})
-
-def minta_angka(pesan, minimal, maksimal):
-    while True:
-        teks = input(pesan)
-        if teks.isdigit() and minimal <= int(teks) <= maksimal:
-            return int(teks)
-        print(f"Masukkan angka antara {minimal} dan {maksimal}!")
 
 def tampilkan_film():
     print(f"\n{'NO':<4}{'JUDUL':<32}{'GENRE':<14}{'RATING':<8}DURASI")
@@ -51,11 +43,11 @@ def tampilkan_film():
 
 def pesan_tiket():
     tampilkan_film()
-    no_film = minta_angka("\nPilih nomor film: ", 1, len(films)) - 1
+    no_film = int(input("\nPilih nomor film: ")) - 1
     film = films[no_film]
 
     if film["rating"] != "SU":
-        usia = minta_angka("Masukkan usia Anda: ", 1, 100)
+        usia = int(input("Masukkan usia Anda: "))
         if usia < BATAS_USIA[film["rating"]]:
             print(f"Maaf, usia Anda belum memenuhi syarat rating {film['rating']} (minimal {BATAS_USIA[film['rating']]} tahun).")
             return
@@ -79,7 +71,7 @@ def pesan_tiket():
         jam = j["waktu"].strftime("%H:%M")
         print(f"{i + 1:<4}{tanggal:<12}{jam:<7}Rp{j['harga']:<9}{sisa}")
 
-    no_jadwal = minta_angka("\nPilih nomor jadwal: ", 1, len(daftar)) - 1
+    no_jadwal = int(input("\nPilih nomor jadwal: ")) - 1
     j = daftar[no_jadwal]
     sisa = KAPASITAS - j["terjual"]
     if sisa == 0:
@@ -87,8 +79,8 @@ def pesan_tiket():
         return
 
     maks = min(MAKS_TIKET, sisa)
-    jumlah = minta_angka(f"Jumlah tiket (1-{maks}): ", 1, maks)
-    pelajar = minta_angka("Pelajar/Mahasiswa? (1=Ya, 2=Tidak): ", 1, 2)
+    jumlah = int(input(f"Jumlah tiket (1-{maks}): "))
+    pelajar = int(input("Pelajar/Mahasiswa? (1=Ya, 2=Tidak): "))
 
     diskon_persen = 0
     if pelajar == 1:
@@ -103,7 +95,7 @@ def pesan_tiket():
     print(f"TOTAL        : Rp {total}")
 
     print("\n1. Tunai   2. Transfer Bank")
-    metode = minta_angka("Pilih metode pembayaran (1-2): ", 1, 2)
+    metode = int(input("Pilih metode pembayaran (1-2): "))
     if metode == 1:
         nama_metode = "Tunai"
         while True:
