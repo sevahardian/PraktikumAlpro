@@ -4,15 +4,16 @@ import string
 import os
 
 films = [
-    {"judul": "Petualangan Langit", "genre": "Aksi", "rating": "SU", "durasi": 110, "jam": [("13:00"), ("16:30"), ("19:30")]},
-    {"judul": "Malam Berdarah", "genre": "Horor", "rating": "D17+", "durasi": 100, "jam": [("15:00"), ("20:00")]},
-    {"judul": "Cinta di Ujung Hujan", "genre": "Drama", "rating": "R13+", "durasi": 120, "jam": [("12:00"), ("17:30")]},
-    {"judul": "Kota Tanpa Tidur", "genre": "Thriller", "rating": "D21+", "durasi": 130, "jam": [("21:00")]},
+    {"judul": "Agak Laen: Menyala Pantiku", "genre": "Komedi", "rating": "R13+", "durasi": 119, "jam": ["12:30", "15:15", "18:30", "21:00"]},
+    {"judul": "Jumbo", "genre": "Animasi", "rating": "SU", "durasi": 102, "jam": ["11:30", "14:00", "16:30"]},
+    {"judul": "Avengers: Doomsday", "genre": "Aksi/Sci-Fi", "rating": "R13+", "durasi": 150, "jam": ["13:00", "16:15", "19:30"]},
+    {"judul": "Pengabdi Setan 2: Communion", "genre": "Horor", "rating": "D17+", "durasi": 119, "jam": ["17:00", "20:00", "22:15"]},
+    {"judul": "John Wick: Chapter 4", "genre": "Thriller", "rating": "D21+", "durasi": 169, "jam": ["20:30"]},
 ]
 
 BATAS_USIA = {"SU": 0, "R13+": 13, "D17+": 17, "D21+": 21}
 KAPASITAS = 30        # jumlah tiket yang tersedia per jadwal
-MAKS_TIKET = 6        # maksimal tiket sekali pesan\
+MAKS_TIKET = 6        # maksimal tiket sekali pesan
 
 jadwal = []   # semua jadwal tayang
 pesanan = {}  # kode booking -> data pesanan
@@ -24,8 +25,9 @@ def buat_jadwal():
         for hari in range(3):  # 3 hari ke depan
             tanggal = hari_ini + datetime.timedelta(days=hari)
             for jam in film["jam"]:
-                waktu = datetime.datetime.strptime(str(tanggal) + " " + jam, "%Y-%m-%d %H:%M")
+                waktu = datetime.datetime.strptime(f"{tanggal} {jam}", "%Y-%m-%d %H:%M")
 
+                # Sabtu (5) dan Minggu (6) harga weekend
                 if waktu.weekday() >= 5:
                     harga = 50000
                 else:
@@ -35,26 +37,27 @@ def buat_jadwal():
 
 def minta_angka(pesan, minimal, maksimal):
     while True:
-        pesan = input(pesan)
-        if pesan.isdigit() and minimal <= int(pesan) <= maksimal:
-            return int(pesan)
+        teks = input(pesan)
+        if teks.isdigit() and minimal <= int(teks) <= maksimal:
+            return int(teks)
         print(f"Masukkan angka antara {minimal} dan {maksimal}!")
 
 def tampilkan_film():
-    print(f"\n{'NO':<4}{'JUDUL':<22}{'GENRE':<11}{'RATING':<8}DURASI")
+    print(f"\n{'NO':<4}{'JUDUL':<32}{'GENRE':<14}{'RATING':<8}DURASI")
+    print("-" * 68)
     for i in range(len(films)):
         f = films[i]
-        print(f"{i + 1:<4}{f['judul']:<22}{f['genre']:<11}{f['rating']:<8}{f['durasi']} menit")
+        print(f"{i + 1:<4}{f['judul']:<32}{f['genre']:<14}{f['rating']:<8}{f['durasi']} menit")
 
 def pesan_tiket():
     tampilkan_film()
-    no_film = minta_angka("Pilih nomor film: ", 1, len(films)) - 1
+    no_film = minta_angka("\nPilih nomor film: ", 1, len(films)) - 1
     film = films[no_film]
 
     if film["rating"] != "SU":
         usia = minta_angka("Masukkan usia Anda: ", 1, 100)
         if usia < BATAS_USIA[film["rating"]]:
-            print("Maaf, usia Anda belum memenuhi syarat rating film ini.")
+            print(f"Maaf, usia Anda belum memenuhi syarat rating {film['rating']} (minimal {BATAS_USIA[film['rating']]} tahun).")
             return
 
     sekarang = datetime.datetime.now()
@@ -64,18 +67,19 @@ def pesan_tiket():
             daftar.append(j)
 
     if len(daftar) == 0:
-        print("Tidak ada jadwal untuk film ini.")
+        print("Tidak ada jadwal tersedia untuk film ini.")
         return
 
-    print(f"\n{'NO':<4}{'TANGGAL':<12}{'JAM':<7}{'HARGA':<9}SISA TIKET")
+    print(f"\n{'NO':<4}{'TANGGAL':<12}{'JAM':<7}{'HARGA':<11}SISA TIKET")
+    print("-" * 45)
     for i in range(len(daftar)):
         j = daftar[i]
         sisa = KAPASITAS - j["terjual"]
         tanggal = j["waktu"].strftime("%d-%m-%Y")
         jam = j["waktu"].strftime("%H:%M")
-        print(f"{i + 1:<4}{tanggal:<12}{jam:<7}Rp{j['harga']:<7}{sisa}")
+        print(f"{i + 1:<4}{tanggal:<12}{jam:<7}Rp{j['harga']:<9}{sisa}")
 
-    no_jadwal = minta_angka("Pilih nomor jadwal: ", 1, len(daftar)) - 1
+    no_jadwal = minta_angka("\nPilih nomor jadwal: ", 1, len(daftar)) - 1
     j = daftar[no_jadwal]
     sisa = KAPASITAS - j["terjual"]
     if sisa == 0:
@@ -84,18 +88,16 @@ def pesan_tiket():
 
     maks = min(MAKS_TIKET, sisa)
     jumlah = minta_angka(f"Jumlah tiket (1-{maks}): ", 1, maks)
-
     pelajar = minta_angka("Pelajar/Mahasiswa? (1=Ya, 2=Tidak): ", 1, 2)
 
     diskon_persen = 0
-    if j["waktu"].weekday() == 2:
-        diskon_persen += 10
     if pelajar == 1:
         diskon_persen += 10
 
     subtotal = j["harga"] * jumlah
     diskon = subtotal * diskon_persen // 100
     total = subtotal - diskon
+
     print(f"\nTiket        : {jumlah} x Rp {j['harga']} = Rp {subtotal}")
     print(f"Diskon       : {diskon_persen}% (- Rp {diskon})")
     print(f"TOTAL        : Rp {total}")
@@ -113,11 +115,16 @@ def pesan_tiket():
     else:
         nama_metode = "Transfer Bank"
 
-    kode = ""
-    for i in range(6):
-        kode += random.choice(string.ascii_uppercase)
+    kode = "".join(random.choice(string.ascii_uppercase) for _ in range(6))
     j["terjual"] += jumlah
-    pesanan[kode] = {"film": film["judul"], "jadwal": j, "jumlah": jumlah, "total": total, "metode": nama_metode, "status": "aktif"}
+    pesanan[kode] = {
+        "film": film["judul"],
+        "jadwal": j,
+        "jumlah": jumlah,
+        "total": total,
+        "metode": nama_metode,
+        "status": "aktif",
+    }
 
     print("\n========== E-TICKET Bioskop Sederhana ==========")
     print("Kode Booking :", kode)
@@ -126,19 +133,19 @@ def pesan_tiket():
     print("Jumlah tiket :", jumlah)
     print("Metode       :", nama_metode)
     print("Total        : Rp", total)
-    print("==================================")
-
+    print("================================================")
 
 def lihat_pesanan():
     if len(pesanan) == 0:
         print("Belum ada pesanan.")
         return
 
-    print(f"\n{'KODE':<8}{'FILM':<22}{'WAKTU':<14}{'TIKET':<7}{'TOTAL':<10}STATUS")
+    print(f"\n{'KODE':<8}{'FILM':<32}{'WAKTU':<14}{'TIKET':<7}{'TOTAL':<10}STATUS")
+    print("-" * 78)
     for kode in pesanan:
         p = pesanan[kode]
         waktu = p["jadwal"]["waktu"].strftime("%d/%m %H:%M")
-        print(f"{kode:<8}{p['film']:<22}{waktu:<14}{p['jumlah']:<7}{p['total']:<10}{p['status']}")
+        print(f"{kode:<8}{p['film']:<32}{waktu:<14}{p['jumlah']:<7}{p['total']:<10}{p['status']}")
 
 def batalkan_pesanan():
     kode = input("Masukkan kode booking: ").strip().upper()
@@ -150,13 +157,15 @@ def batalkan_pesanan():
 
     if p["status"] == "dibatalkan":
         print("Pesanan ini sudah dibatalkan sebelumnya.")
+    elif p["jadwal"]["waktu"] <= datetime.datetime.now():
+        print("Pesanan tidak dapat dibatalkan karena jadwal tayang sudah lewat.")
     else:
         p["status"] = "dibatalkan"
         p["jadwal"]["terjual"] -= p["jumlah"]
         print(f"Pesanan {kode} berhasil dibatalkan. {p['jumlah']} tiket dikembalikan.")
 
 def main():
-    os.system("clear")
+    os.system("cls" if os.name == "nt" else "clear")
     buat_jadwal()
 
     while True:
