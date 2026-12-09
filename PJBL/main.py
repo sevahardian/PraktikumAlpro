@@ -165,7 +165,7 @@ def batalkan_pesanan():
         print(f"Pesanan {kode} berhasil dibatalkan. {p['jumlah']} tiket dikembalikan.")
 
 def main():
-    os.system("cls" if os.name == "nt" else "clear")
+    os.system("clear")
     buat_jadwal()
 
     while True:
