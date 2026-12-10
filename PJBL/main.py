@@ -18,6 +18,21 @@ MAKS_TIKET = 6        # maksimal tiket sekali pesan
 jadwal = []   # semua jadwal tayang
 pesanan = {}  # kode booking -> data pesanan
 
+def minta_angka (pesan, minimal=None, maksimal=None):
+    while True:
+        teks = input(pesan).strip()
+        try:
+            nilai = int(teks)
+            if minimal is not None and nilai < minimal:
+                print(f"Input minimal {minimal}.")
+                continue
+            if maksimal is not None and nilai > maksimal:
+                print(f"Input maksimal {maksimal}.")
+                continue
+            return nilai
+        except ValueError:
+            print("Input harus berupa angka.")
+
 def buat_jadwal():
     hari_ini = datetime.date.today()
     for no_film in range(len(films)):
@@ -35,7 +50,7 @@ def buat_jadwal():
                 jadwal.append({"film": no_film, "waktu": waktu, "harga": harga, "terjual": 0})
 
 def tampilkan_film():
-    print(f"\n{'NO':<4}{'JUDUL':<32}{'GENRE':<14}{'RATING':<8}DURASI")
+    print(f"\n {'NO':<4}{'JUDUL':<32}{'GENRE':<14}{'RATING':<8}DURASI")
     print("-" * 68)
     for i in range(len(films)):
         f = films[i]
@@ -43,11 +58,11 @@ def tampilkan_film():
 
 def pesan_tiket():
     tampilkan_film()
-    no_film = int(input("\nPilih nomor film: ")) - 1
+    no_film = minta_angka("\n Pilih nomor film: ", 1, len(films)) - 1
     film = films[no_film]
 
     if film["rating"] != "SU":
-        usia = int(input("Masukkan usia Anda: "))
+        usia = minta_angka("Masukkan usia Anda: ")
         if usia < BATAS_USIA[film["rating"]]:
             print(f"Maaf, usia Anda belum memenuhi syarat rating {film['rating']} (minimal {BATAS_USIA[film['rating']]} tahun).")
             return
@@ -71,7 +86,7 @@ def pesan_tiket():
         jam = j["waktu"].strftime("%H:%M")
         print(f"{i + 1:<4}{tanggal:<12}{jam:<7}Rp{j['harga']:<9}{sisa}")
 
-    no_jadwal = int(input("\nPilih nomor jadwal: ")) - 1
+    no_jadwal = minta_angka("\n Pilih nomor jadwal: ") - 1
     j = daftar[no_jadwal]
     sisa = KAPASITAS - j["terjual"]
     if sisa == 0:
@@ -79,8 +94,8 @@ def pesan_tiket():
         return
 
     maks = min(MAKS_TIKET, sisa)
-    jumlah = int(input(f"Jumlah tiket (1-{maks}): "))
-    pelajar = int(input("Pelajar/Mahasiswa? (1=Ya, 2=Tidak): "))
+    jumlah = minta_angka(f"Jumlah tiket (1-{maks}): ")
+    pelajar = minta_angka("Pelajar/Mahasiswa? (1=Ya, 2=Tidak): ")
 
     diskon_persen = 0
     if pelajar == 1:
@@ -90,12 +105,12 @@ def pesan_tiket():
     diskon = subtotal * diskon_persen // 100
     total = subtotal - diskon
 
-    print(f"\nTiket        : {jumlah} x Rp {j['harga']} = Rp {subtotal}")
+    print(f"\n Tiket        : {jumlah} x Rp {j['harga']} = Rp {subtotal}")
     print(f"Diskon       : {diskon_persen}% (- Rp {diskon})")
     print(f"TOTAL        : Rp {total}")
 
-    print("\n1. Tunai   2. Transfer Bank")
-    metode = int(input("Pilih metode pembayaran (1-2): "))
+    print("\n 1. Tunai   2. Transfer Bank")
+    metode = minta_angka("Pilih metode pembayaran (1-2): ")
     if metode == 1:
         nama_metode = "Tunai"
         while True:
@@ -118,7 +133,7 @@ def pesan_tiket():
         "status": "aktif",
     }
 
-    print("\n========== E-TICKET Bioskop Sederhana ==========")
+    print("\n ========== E-TICKET Bioskop Sederhana ==========")
     print("Kode Booking :", kode)
     print("Film         :", film["judul"])
     print("Jadwal       :", j["waktu"].strftime("%d-%m-%Y %H:%M"))
@@ -132,7 +147,7 @@ def lihat_pesanan():
         print("Belum ada pesanan.")
         return
 
-    print(f"\n{'KODE':<8}{'FILM':<32}{'WAKTU':<14}{'TIKET':<7}{'TOTAL':<10}STATUS")
+    print(f"\n  {'KODE':<8}{'FILM':<32}{'WAKTU':<14}{'TIKET':<7}{'TOTAL':<10}STATUS")
     print("-" * 78)
     for kode in pesanan:
         p = pesanan[kode]
@@ -161,7 +176,7 @@ def main():
     buat_jadwal()
 
     while True:
-        print("\n=========== Bioskop Sederhana ===========")
+        print("\n =========== Bioskop Sederhana ===========")
         print("1. Lihat daftar film   2. Pesan tiket")
         print("3. Lihat pesanan saya  4. Batalkan pesanan")
         print("5. Keluar")
