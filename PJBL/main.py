@@ -31,7 +31,7 @@ def minta_angka (pesan, minimal=None, maksimal=None):
                 continue
             return nilai
         except ValueError:
-            print("Input harus berupa angka.")
+            print("Input harus berupa angka bulat.")
 
 def buat_jadwal():
     hari_ini = datetime.date.today()
@@ -175,25 +175,28 @@ def main():
     os.system("clear")
     buat_jadwal()
 
-    while True:
-        print("\n =========== Bioskop Sederhana ===========")
-        print("1. Lihat daftar film   2. Pesan tiket")
-        print("3. Lihat pesanan saya  4. Batalkan pesanan")
-        print("5. Keluar")
+    try:    
+        while True:
+            print("\n =========== Bioskop Sederhana ===========")
+            print("1. Lihat daftar film   2. Pesan tiket")
+            print("3. Lihat pesanan saya  4. Batalkan pesanan")
+            print("5. Keluar")
 
-        pilihan = input("Pilih menu (1-5): ")
-        if pilihan == "1":
-            tampilkan_film()
-        elif pilihan == "2":
-            pesan_tiket()
-        elif pilihan == "3":
-            lihat_pesanan()
-        elif pilihan == "4":
-            batalkan_pesanan()
-        elif pilihan == "5":
-            print("Terima kasih telah menggunakan sistem pemesanan tiket Bioskop Sederhana!")
-            break
-        else:
-            print("Pilihan tidak valid, masukkan angka 1-5.")
+            pilihan = input("Pilih menu (1-5): ")
+            if pilihan == "1":
+                tampilkan_film()
+            elif pilihan == "2":
+                pesan_tiket()
+            elif pilihan == "3":
+                lihat_pesanan()
+            elif pilihan == "4":
+                batalkan_pesanan()
+            elif pilihan == "5":
+                print("Terima kasih telah menggunakan sistem pemesanan tiket Bioskop Sederhana!")
+                break
+            else:
+                print("Pilihan tidak valid, masukkan angka 1-5.")
+    except:
+        print("Maaf, program sedang dalam perbaikan/maintenance.")
 
 main()
