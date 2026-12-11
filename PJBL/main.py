@@ -37,7 +37,7 @@ def buat_jadwal():
     hari_ini = datetime.date.today()
     for no_film in range(len(films)):
         film = films[no_film]
-        for hari in range(5):  # 5 hari ke depan
+        for hari in range(5):  
             tanggal = hari_ini + datetime.timedelta(days=hari)
             for jam in film["jam"]:
                 waktu = datetime.datetime.strptime(f"{tanggal} {jam}", "%Y-%m-%d %H:%M")
@@ -100,6 +100,8 @@ def pesan_tiket():
     diskon_persen = 0
     if pelajar == 1:
         diskon_persen += 10
+    if jumlah >= 4:
+        diskon_persen += 5
 
     subtotal = j["harga"] * jumlah
     diskon = subtotal * diskon_persen // 100
