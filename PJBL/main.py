@@ -173,25 +173,6 @@ def batalkan_pesanan():
         p["status"] = "dibatalkan"
         p["jadwal"]["terjual"] -= p["jumlah"]
         print(f"Pesanan {kode} berhasil dibatalkan. {p['jumlah']} tiket dikembalikan.")
-        
-def cari_film():
-    genre = input("Masukkan genre film: ").strip().lower()
-    ketemu = False
-    for i in range(len(films)):
-        f = films[i]
-        if genre in f["genre"].lower():
-            print(f"Daftar Film dengan genre {genre}:")
-            print(f"{i + 1}. {f['judul']}")
-            ketemu = True
-    if not ketemu:
-        print("Film tidak ditemukan.")
-        
-def laporan():
-    jumlah_uang = 0
-    for kode in pesanan:
-        if pesanan[kode]["status"] == "aktif":
-            jumlah_uang += pesanan[kode]["total"]
-    print(f"\n Total pengeluaran: Rp {jumlah_uang}")
 
 def main():
     os.system("clear")
@@ -213,10 +194,6 @@ def main():
                 lihat_pesanan()
             elif pilihan == "4":
                 batalkan_pesanan()
-            elif pilihan == "6":
-                cari_film()
-            elif pilihan == "7":
-                laporan()
             elif pilihan == "5":
                 print("Terima kasih telah menggunakan sistem pemesanan tiket Bioskop Sederhana!")
                 break
