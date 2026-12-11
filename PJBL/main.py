@@ -111,7 +111,7 @@ def pesan_tiket():
     print(f"Diskon       : {diskon_persen}% (- Rp {diskon})")
     print(f"TOTAL        : Rp {total}")
 
-    print("\n 1. Tunai   2. Transfer Bank")
+    print("\n 1. Tunai   2. Transfer Bank (+ Biaya Admin Rp 2500")
     metode = minta_angka("Pilih metode pembayaran (1-2): ", 1, 2)
     if metode == 1:
         nama_metode = "Tunai"
@@ -122,7 +122,7 @@ def pesan_tiket():
                 break
             print("Uang kurang atau tidak valid, coba lagi.")
     else:
-        nama_metode = "Transfer Bank (+ Biaya Admin 2500)"
+        nama_metode = "Transfer Bank (+ Biaya Admin Rp 2500)"
         total += 2500
 
     kode = "".join(random.choice(string.ascii_uppercase) for _ in range(6))
