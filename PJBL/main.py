@@ -122,7 +122,7 @@ def pesan_tiket():
                 break
             print("Uang kurang atau tidak valid, coba lagi.")
     else:
-        nama_metode = "Transfer Bank (+ Biaya Admin Rp 2500)"
+        nama_metode = "Transfer Bank (+ Biaya Admin Rp 2500))"
         total += 2500
 
     kode = "".join(random.choice(string.ascii_uppercase) for _ in range(6))
