@@ -12,11 +12,11 @@ films = [
 ]
 
 BATAS_USIA = {"SU": 0, "R13+": 13, "D17+": 17, "D21+": 21}
-KAPASITAS = 30        # jumlah tiket yang tersedia per jadwal
-MAKS_TIKET = 6        # maksimal tiket sekali pesan
+KAPASITAS = 30        
+MAKS_TIKET = 6        
 
-jadwal = []   # semua jadwal tayang
-pesanan = {}  # kode booking -> data pesanan
+jadwal = []   
+pesanan = {}
 
 def minta_angka (pesan, minimal=None, maksimal=None):
     while True:
@@ -62,7 +62,7 @@ def pesan_tiket():
     film = films[no_film]
 
     if film["rating"] != "SU":
-        usia = minta_angka("Masukkan usia Anda: ")
+        usia = minta_angka("Masukkan usia Anda: ", 0)
         if usia < BATAS_USIA[film["rating"]]:
             print(f"Maaf, usia Anda belum memenuhi syarat rating {film['rating']} (minimal {BATAS_USIA[film['rating']]} tahun).")
             return
@@ -86,7 +86,7 @@ def pesan_tiket():
         jam = j["waktu"].strftime("%H:%M")
         print(f"{i + 1:<4}{tanggal:<12}{jam:<7}Rp{j['harga']:<9}{sisa}")
 
-    no_jadwal = minta_angka("\n Pilih nomor jadwal: ") - 1
+    no_jadwal = minta_angka("\n Pilih nomor jadwal: ", 1, len(daftar)) - 1
     j = daftar[no_jadwal]
     sisa = KAPASITAS - j["terjual"]
     if sisa == 0:
@@ -94,8 +94,8 @@ def pesan_tiket():
         return
 
     maks = min(MAKS_TIKET, sisa)
-    jumlah = minta_angka(f"Jumlah tiket (1-{maks}): ")
-    pelajar = minta_angka("Pelajar/Mahasiswa? (1=Ya, 2=Tidak): ")
+    jumlah = minta_angka(f"Jumlah tiket (1-{maks}): ", 1, maks)
+    pelajar = minta_angka("Pelajar/Mahasiswa? (1=Ya, 2=Tidak): ", 1, 2)
 
     diskon_persen = 0
     if pelajar == 1:
@@ -110,11 +110,11 @@ def pesan_tiket():
     print(f"TOTAL        : Rp {total}")
 
     print("\n 1. Tunai   2. Transfer Bank")
-    metode = minta_angka("Pilih metode pembayaran (1-2): ")
+    metode = minta_angka("Pilih metode pembayaran (1-2): ", 1, 2)
     if metode == 1:
         nama_metode = "Tunai"
         while True:
-            teks_uang = input("Masukkan uang tunai: Rp ")
+            teks_uang = input("Masukkan uang tunai: Rp ").strip()
             if teks_uang.isdigit() and int(teks_uang) >= total:
                 print(f"Kembalian: Rp {int(teks_uang) - total}")
                 break
@@ -182,7 +182,7 @@ def main():
             print("3. Lihat pesanan saya  4. Batalkan pesanan")
             print("5. Keluar")
 
-            pilihan = input("Pilih menu (1-5): ")
+            pilihan = input("Pilih menu (1-5): ").strip()
             if pilihan == "1":
                 tampilkan_film()
             elif pilihan == "2":
@@ -197,6 +197,6 @@ def main():
             else:
                 print("Pilihan tidak valid, masukkan angka 1-5.")
     except:
-        print("Maaf, program sedang dalam perbaikan/maintenance.")
+        print("\n Maaf, program sedang dalam perbaikan/maintenance.")
 
 main()
